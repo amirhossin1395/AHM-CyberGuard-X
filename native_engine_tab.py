@@ -14,7 +14,7 @@ class NativeEngineTab(QWidget):
         refresh = QPushButton("بررسی موتور بومی")
         refresh.clicked.connect(self.refresh)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("موتور بومی C++ متصل از طریق رابط C ABI"))
+        layout.addWidget(QLabel("موتور بومی C/C++ متصل از طریق رابط C ABI"))
         layout.addWidget(refresh)
         layout.addWidget(self.output, 1)
         self.refresh()
