@@ -38,6 +38,7 @@ The following capabilities are present in the current source tree:
 - Detection of locally installed Nmap and TShark binaries through PATH and common Windows installation paths.
 - Read-only local Windows security posture audit for Microsoft Defender, Windows Firewall profiles, selected security services, and BitLocker status, with JSON report export.
 - Read-only Android device inventory over USB ADB and Android wireless debugging, including device/build properties, security-patch level, encryption properties, third-party package list, and JSON report export. Android Platform Tools must be installed separately; wireless pairing requires the user's confirmation on the phone.
+- Passive local network audit of this computer's interfaces, IPv4/IPv6/MAC addresses, link state, traffic counters, and local socket metadata, with JSON and CSV exports. It sends no probes and does not scan remote hosts.
 - Nmap diagnostic profiles currently restricted to 127.0.0.1.
 - TShark analysis of a capture file explicitly selected by the user.
 - Searchable profiles and retrieval of the installed Nmap help output.
