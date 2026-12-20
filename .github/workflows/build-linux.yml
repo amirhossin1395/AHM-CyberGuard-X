@@ -15,7 +15,7 @@ jobs:
       - name: Install system libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxcb-cursor0 libxkbcommon-x11-0 libegl1 libgl1
+          sudo apt-get install -y libxcb-cursor0 libxkbcommon-x11-0 libegl1 libgl1 libxcb-keysyms1 libxcb-icccm4 libxcb-shape0 libxcb-xinerama0 libxcb-randr0 libxcb-render-util0 libxcb-xfixes0 libxcb-sync1 libxcb-xkb1
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -36,6 +36,18 @@ jobs:
         run: |
           pyinstaller --noconfirm --clean --onefile --name AHM-CyberGuard-X --add-binary 'native/build/bin/libAhmNative.so:.' main.py
           pyinstaller --noconfirm --clean --onefile --name ahm-cyberguard --add-binary 'native/build/bin/libAhmNative.so:.' cli.py
+      - name: Smoke-test packaged CLI and GUI startup
+        run: |
+          ./dist/ahm-cyberguard --help
+          set +e
+          timeout 12s env QT_QPA_PLATFORM=offscreen ./dist/AHM-CyberGuard-X > gui-smoke.log 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 124 ]; then
+            cat gui-smoke.log
+            echo "GUI startup smoke test failed with exit code $status"
+            exit 1
+          fi
       - name: Package release bundle
         run: |
           mkdir -p dist/AHM-CyberGuard-X-Kali
