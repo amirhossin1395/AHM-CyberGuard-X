@@ -1,9 +1,10 @@
 # Copyright © 2026 AmirHosseinHajiMoradkhani
 # AHM CyberGuard X™ — optional, user-initiated model download.
-"""Download a pinned GGUF model and verify its SHA-256 before use."""
+"""Download a pinned GGUF model, validate its size/header and calculate SHA-256."""
 
 import hashlib
 import os
+import re
 import urllib.request
 from pathlib import Path
 
@@ -15,11 +16,11 @@ class ModelDownloadWorker(QThread):
     status = Signal(str)
     completed = Signal(bool, str, str)
 
-    def __init__(self, url, destination, expected_sha256, parent=None):
+    def __init__(self, url, destination, expected_size, parent=None):
         super().__init__(parent)
         self.url = url
         self.destination = Path(destination)
-        self.expected_sha256 = expected_sha256.lower()
+        self.expected_size = int(expected_size)
         self._cancel_requested = False
 
     def cancel(self):
@@ -28,8 +29,6 @@ class ModelDownloadWorker(QThread):
     def run(self):
         partial = self.destination.with_name(self.destination.name + ".part")
         try:
-            if self.destination.exists():
-                self.destination.unlink()
             self.destination.parent.mkdir(parents=True, exist_ok=True)
             request = urllib.request.Request(
                 self.url,
@@ -37,7 +36,8 @@ class ModelDownloadWorker(QThread):
             )
             digest = hashlib.sha256()
             with urllib.request.urlopen(request, timeout=30) as response:
-                total = int(response.headers.get("Content-Length", "0") or 0)
+                total_header = response.headers.get("Content-Length")
+                total = int(total_header) if total_header and total_header.isdigit() else self.expected_size
                 downloaded = 0
                 with partial.open("wb") as output:
                     while True:
@@ -51,14 +51,26 @@ class ModelDownloadWorker(QThread):
                         downloaded += len(chunk)
                         if total > 0:
                             self.progress.emit(min(99, int(downloaded * 100 / total)))
-            actual = digest.hexdigest()
-            if actual.lower() != self.expected_sha256:
+
+            if downloaded != self.expected_size:
                 raise ValueError(
-                    "بررسی SHA-256 ناموفق بود؛ فایل دانلودشده قابل استفاده نیست."
+                    f"اندازه فایل معتبر نیست: {downloaded:,} بایت دریافت شد؛ "
+                    f"{self.expected_size:,} بایت انتظار می‌رفت."
                 )
+            with partial.open("rb") as model_file:
+                if model_file.read(4) != b"GGUF":
+                    raise ValueError("فایل دریافتی ساختار GGUF معتبر ندارد.")
+
+            sha256 = digest.hexdigest()
             os.replace(partial, self.destination)
             self.progress.emit(100)
-            self.completed.emit(True, "مدل دانلود و صحت SHA-256 آن تأیید شد.", str(self.destination))
+            message = (
+                "دانلود کامل شد. اندازه و سربرگ GGUF بررسی شدند.\n"
+                f"SHA-256 محاسبه‌شده: {sha256}\n"
+                "این هش برای ثبت و مقایسه بعدی است؛ به‌دلیل نبود هش مرجع مستقل، "
+                "تطبیق رمزنگاری‌شده با ناشر ادعا نمی‌شود."
+            )
+            self.completed.emit(True, message, str(self.destination))
         except InterruptedError as exc:
             try:
                 partial.unlink(missing_ok=True)
