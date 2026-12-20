@@ -1,0 +1,4 @@
+{
+  "llama_cli": "C:/tools/llama.cpp/llama-cli.exe",
+  "model_path": "C:/AI-Models/your-instruct-model.gguf"
+}
