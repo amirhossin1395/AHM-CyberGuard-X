@@ -36,6 +36,7 @@ The following capabilities are present in the current source tree:
 - Local system information, process listing, and network-connection inspection through psutil.
 - SHA-256 hashing of a user-selected file, without executing that file.
 - Detection of locally installed Nmap and TShark binaries through PATH and common Windows installation paths.
+- Read-only local Windows security posture audit for Microsoft Defender, Windows Firewall profiles, selected security services, and BitLocker status, with JSON report export.
 - Nmap diagnostic profiles currently restricted to 127.0.0.1.
 - TShark analysis of a capture file explicitly selected by the user.
 - Searchable profiles and retrieval of the installed Nmap help output.
@@ -49,7 +50,7 @@ The following are planned and must not be assumed to exist until implemented and
 - Complete translations of every screen and dialog in all five languages.
 - A customer authorization and scope-management workflow for third-party assessments.
 - A comprehensive report engine with signed evidence, JSON, CSV, and PDF exports.
-- A complete Windows security-audit module.
+- Expanded Windows security auditing beyond the initial read-only Defender, firewall, service, and BitLocker snapshot.
 - Additional native C and C++ modules for performance-sensitive, defensive local analysis.
 - A large, provenance-tracked command reference covering additional tools.
 - Installer signing, release automation, and verified Windows 10/11 compatibility testing.
