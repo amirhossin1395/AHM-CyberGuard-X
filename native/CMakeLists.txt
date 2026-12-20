@@ -1,9 +1,10 @@
 # Copyright © 2026 AmirHosseinHajiMoradkhani
 # AHM CyberGuard X™ native engine. Legal and defensive use only.
 cmake_minimum_required(VERSION 3.20)
-project(AhmNative LANGUAGES CXX)
+project(AhmNative LANGUAGES C CXX)
 
-add_library(AhmNative SHARED src/ahm_native.cpp)
+add_library(AhmNative SHARED src/ahm_native.cpp src/ahm_secure_compare.c)
+target_include_directories(AhmNative PRIVATE include)
 target_compile_features(AhmNative PRIVATE cxx_std_17)
 target_compile_definitions(AhmNative PRIVATE AHM_NATIVE_EXPORTS)
 
