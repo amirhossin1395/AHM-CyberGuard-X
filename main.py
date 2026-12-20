@@ -1,3 +1,5 @@
+# © 2026 AmirHosseinHajiMoradkhani
+# AHM CyberGuard X™ — For legal and ethical use only.
 import sys
 import os
 import hashlib
@@ -14,7 +16,7 @@ from PySide6.QtWidgets import (
     QFileDialog, QMessageBox, QGroupBox, QFormLayout
 )
 
-APP_NAME = "AHM CyberGuard X"
+APP_NAME = "AHM CyberGuard X™ ©"
 
 
 class TerminalTab(QWidget):
@@ -196,7 +198,7 @@ class MainWindow(QMainWindow):
         for terminal in self.terminals:
             tabs.addTab(terminal, "ترمینال")
 
-        note = QLabel("⚠ فقط روی دستگاه‌ها و شبکه‌هایی استفاده کنید که مالک آن هستید یا مجوز آزمون دارید.")
+        note = QLabel("AHM CyberGuard X™ © | فقط برای استفاده قانونی و اخلاقی؛ فقط دستگاه‌ها و شبکه‌های دارای مجوز.")
         note.setWordWrap(True)
         note.setStyleSheet("padding:10px; color:#b45309;")
         central = QWidget()
