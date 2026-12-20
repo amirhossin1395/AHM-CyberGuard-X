@@ -1,3 +1,5 @@
+# © 2026 AmirHosseinHajiMoradkhani
+# AHM CyberGuard X™ — For legal and ethical use only.
 import os
 import shutil
 import subprocess
