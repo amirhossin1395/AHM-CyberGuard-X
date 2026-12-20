@@ -1208,3 +1208,29 @@ python -m unittest discover -s tests -v
 Copyright © 2026 AmirHosseinHajiMoradkhani. يتم توزيع هذا البرنامج بموجب رخصة MIT الموجودة في ملف LICENSE داخل المستودع. ووفقًا للرخصة، يجب الإبقاء على إشعار حقوق النشر ونص الرخصة مع النسخ أو الأجزاء الجوهرية من البرنامج.
 
 يُستخدم **AHM CyberGuard X™** بوصفه الاسم والعلامة التي يطالب بها المشروع. لا يعني الرمز ™ أن العلامة التجارية مسجلة رسميًا. تعود أسماء وشعارات الجهات الخارجية إلى مالكيها. وتُذكر Nmap وWireshark وTShark وPython وWindows وPowerShell وCMD فقط لتحديد الأدوات والمنصات المتوافقة.
+
+## رابط خط فرمان (CLI)
+
+علاوه بر رابط گرافیکی، ابزارهای دفاعی از ترمینال نیز اجرا می‌شوند. در پوشه پروژه:
+
+```powershell
+python -m pip install -r requirements.txt
+python cli.py --help
+python cli.py --version
+python cli.py system
+python cli.py network
+python cli.py hash .\file-to-check.bin
+python cli.py windows-audit
+python cli.py tools
+python cli.py nmap-localhost
+python cli.py pcap-summary .\capture.pcapng
+python cli.py android-devices
+python cli.py android-inventory --device SERIAL_FROM_ADB
+python cli.py android-pair 192.168.1.20:37123
+python cli.py android-connect 192.168.1.20:41235
+python cli.py gui
+```
+
+کد جفت‌سازی اندروید با ورودی مخفی ترمینال دریافت می‌شود و در متن فرمان قرار نمی‌گیرد. جفت‌سازی همچنان نیازمند فعال‌سازی Wireless debugging و تأیید روی خود گوشی است. برای ممیزی اندروید، serial دقیق خروجی `android-devices` را وارد کن. پروفایل Nmap فقط `127.0.0.1` را هدف می‌گیرد و هدف راه‌دور نمی‌پذیرد. TShark فقط فایل ضبطی را می‌خواند که خود کاربر انتخاب کرده است.
+
+GitHub Actions دو فایل اجرایی ویندوز می‌سازد: نسخه گرافیکی و نسخه CLI. اجرای workflow روی tagهای `v*` ساخت ویندوز و انتشار GitHub Release همراه با فایل‌های EXE و manifest هش SHA-256 را انجام می‌دهد. برای انتشار، یک maintainer باید tag نسخه را push کند.
