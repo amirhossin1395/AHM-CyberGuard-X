@@ -1,12 +1,13 @@
-name: Build Windows EXE
+name: Build and Release Windows EXE
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,13 +33,33 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pyinstaller
-      - name: آزمون کاتالوگ امن
+      - name: آزمون‌های خودکار
         run: python -m unittest discover -s tests -v
-      - name: ساخت فایل اجرایی
-        run: pyinstaller --noconfirm --clean --windowed --onefile --name AHM-CyberGuard-X --add-binary "native/build/bin/AhmNative.dll;." main.py
-      - name: بارگذاری فایل EXE
+      - name: ساخت نسخه گرافیکی و خط فرمان
+        run: |
+          pyinstaller --noconfirm --clean --windowed --onefile --name AHM-CyberGuard-X --add-binary "native/build/bin/AhmNative.dll;." main.py
+          pyinstaller --noconfirm --clean --onefile --name ahm-cyberguard --hidden-import main --add-binary "native/build/bin/AhmNative.dll;." cli.py
+      - name: تولید SHA-256 manifest
+        run: |
+          Get-FileHash dist/AHM-CyberGuard-X.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  AHM-CyberGuard-X.exe" } | Out-File -Encoding ascii dist/SHA256SUMS.txt
+          Get-FileHash dist/ahm-cyberguard.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  ahm-cyberguard.exe" } | Out-File -Encoding ascii -Append dist/SHA256SUMS.txt
+      - name: بارگذاری فایل‌های اجرایی
         uses: actions/upload-artifact@v4
         with:
           name: AHM-CyberGuard-X-Windows
-          path: dist/AHM-CyberGuard-X.exe
+          path: |
+            dist/AHM-CyberGuard-X.exe
+            dist/ahm-cyberguard.exe
+            dist/SHA256SUMS.txt
           if-no-files-found: error
+          retention-days: 30
+      - name: انتشار GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: AHM CyberGuard X ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/AHM-CyberGuard-X.exe
+            dist/ahm-cyberguard.exe
+            dist/SHA256SUMS.txt
