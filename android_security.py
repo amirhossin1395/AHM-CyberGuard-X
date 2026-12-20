@@ -140,7 +140,7 @@ class AndroidSecurityTab(QWidget):
             return
         try:
             def shell(command):
-                return self.run_adb(["-s", self.device, "shell", *command.split()], timeout=35)
+                return self.run_adb(["-s", self.device, "shell", *command], timeout=35)
 
             props = {
                 "سازنده": shell(["getprop", "ro.product.manufacturer"]),
