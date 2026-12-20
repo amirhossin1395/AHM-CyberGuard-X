@@ -30,6 +30,7 @@ The documentation is provided in all five languages below. Full application-wide
 The following capabilities are present in the current source tree:
 
 - PySide6 desktop application with a right-to-left Persian layout.
+- Optional C++17 native engine connected to Python through a small C-compatible ABI and `ctypes`; its first read-only module reports native platform, architecture, pointer width, and logical CPU count.
 - Real PowerShell, CMD, and Python subprocess terminals on Windows.
 - Local system information, process listing, and network-connection inspection through psutil.
 - SHA-256 hashing of a user-selected file, without executing that file.
@@ -48,6 +49,7 @@ The following are planned and must not be assumed to exist until implemented and
 - A customer authorization and scope-management workflow for third-party assessments.
 - A comprehensive report engine with signed evidence, JSON, CSV, and PDF exports.
 - A complete Windows security-audit module.
+- Additional native C and C++ modules for performance-sensitive, defensive local analysis.
 - A large, provenance-tracked command reference covering additional tools.
 - Installer signing, release automation, and verified Windows 10/11 compatibility testing.
 - Cloud accounts, multi-user roles, remote orchestration, or a hosted backend.
@@ -109,6 +111,18 @@ The application should continue to start when optional external tools are absent
 
 ## Development setup
 
+### Optional native C++ engine
+
+To build the native component locally, install CMake and Visual Studio C++ Build Tools, then run:
+
+```powershell
+cmake -S native -B native/build -A x64
+cmake --build native/build --config Release
+python main.py
+```
+
+The GUI reports whether the native DLL was loaded. The application remains usable when the optional DLL is absent. See [native/README.md](native/README.md) for details.
+
 Open PowerShell in the repository directory:
 
 ```powershell
@@ -154,6 +168,12 @@ AHM-CyberGuard-X/
 ├── main.py
 ├── integrations.py
 ├── command_catalog.py
+├── native_bridge.py
+├── native_engine_tab.py
+├── native/
+│   ├── CMakeLists.txt
+│   ├── README.md
+│   └── src/ahm_native.cpp
 ├── requirements.txt
 ├── tests/
 │   └── test_command_catalog.py
@@ -186,6 +206,8 @@ AHM-CyberGuard-X/
 - [x] Localhost-only Nmap profiles.
 - [x] Selected-capture TShark analysis.
 - [x] Initial automated safety tests.
+- [x] Add an optional C++17 native engine with a C-compatible exported interface.
+- [x] Connect the native engine to the Python GUI and bundle its DLL in the Windows build workflow.
 - [ ] Verify runtime behavior on clean Windows 10 and Windows 11 installations.
 - [ ] Add robust process lifecycle handling and graceful shutdown.
 
