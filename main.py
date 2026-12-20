@@ -6,6 +6,7 @@ import platform
 from pathlib import Path
 
 from PySide6.QtCore import QProcess, Qt
+from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QTabWidget, QPlainTextEdit, QLineEdit,
@@ -65,7 +66,9 @@ class TerminalTab(QWidget):
 
     def read_output(self):
         data = bytes(self.process.readAllStandardOutput())
-        self.output.moveCursor(self.output.textCursor().End)
+        cursor = self.output.textCursor()
+        cursor.movePosition(QTextCursor.End)
+        self.output.setTextCursor(cursor)
         self.output.insertPlainText(data.decode("utf-8", errors="replace"))
 
     def stop_process(self):
