@@ -12,13 +12,17 @@ from PySide6.QtGui import QTextCursor
 from integrations import IntegrationsTab, CommandLibraryTab
 from native_engine_tab import NativeEngineTab
 from local_ai_tab import LocalAITab
-from windows_audit import WindowsAuditTab
 from android_security import AndroidSecurityTab
 from network_audit import NetworkAuditTab
+if os.name == "nt":
+    from windows_audit import WindowsAuditTab
+else:
+    from linux_audit import LinuxAuditTab
+
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QTabWidget, QPlainTextEdit, QLineEdit,
-    QFileDialog, QMessageBox, QGroupBox, QFormLayout
+    QFileDialog, QMessageBox
 )
 
 APP_NAME = "AHM CyberGuard X™ ©"
@@ -37,7 +41,6 @@ class TerminalTab(QWidget):
         self.send = QPushButton("اجرا")
         self.stop = QPushButton("توقف فرایند")
         self.stop.setEnabled(False)
-
         buttons = QHBoxLayout()
         buttons.addWidget(self.command, 1)
         buttons.addWidget(self.send)
@@ -46,7 +49,6 @@ class TerminalTab(QWidget):
         layout.addWidget(QLabel(f"ترمینال واقعی {title}"))
         layout.addWidget(self.output, 1)
         layout.addLayout(buttons)
-
         self.program = program
         self.args = args or []
         self.send.clicked.connect(self.write_command)
@@ -68,8 +70,7 @@ class TerminalTab(QWidget):
         if self.process.state() != QProcess.Running:
             self.output.appendPlainText("ترمینال فعال نیست.")
             return
-        data = (self.command.text() + "\r\n").encode("utf-8", errors="replace")
-        self.process.write(data)
+        self.process.write((self.command.text() + "\n").encode("utf-8", errors="replace"))
         self.command.clear()
 
     def read_output(self):
@@ -171,10 +172,7 @@ class FileHashTab(QWidget):
                 for chunk in iter(lambda: f.read(1024 * 1024), b""):
                     digest.update(chunk)
             p = Path(name)
-            self.result.setPlainText(
-                f"نام: {p.name}\nاندازه: {p.stat().st_size:,} بایت\n"
-                f"SHA-256:\n{digest.hexdigest()}"
-            )
+            self.result.setPlainText(f"نام: {p.name}\nاندازه: {p.stat().st_size:,} بایت\nSHA-256:\n{digest.hexdigest()}")
         except OSError as exc:
             QMessageBox.critical(self, "خطا", str(exc))
 
@@ -186,28 +184,36 @@ class MainWindow(QMainWindow):
         self.resize(1100, 720)
         self.setLayoutDirection(Qt.RightToLeft)
         tabs = QTabWidget()
-
-        self.system_tab = SystemTab()
-        tabs.addTab(self.system_tab, "بررسی سیستم")
+        tabs.addTab(SystemTab(), "بررسی سیستم")
         tabs.addTab(FileHashTab(), "تحلیل فایل")
         tabs.addTab(IntegrationsTab(), "ابزارهای امنیتی")
         tabs.addTab(CommandLibraryTab(), "کتابخانه فرمان‌ها")
         tabs.addTab(NativeEngineTab(), "موتور بومی C/C++")
         tabs.addTab(LocalAITab(), "هوش مصنوعی آفلاین")
-        tabs.addTab(WindowsAuditTab(), "ممیزی امنیت ویندوز")
+        if os.name == "nt":
+            tabs.addTab(WindowsAuditTab(), "ممیزی امنیت ویندوز")
+        else:
+            tabs.addTab(LinuxAuditTab(), "ممیزی امنیت لینوکس")
         tabs.addTab(AndroidSecurityTab(), "آزمایشگاه امنیت اندروید")
         tabs.addTab(NetworkAuditTab(), "ممیزی شبکه محلی")
-
         self.terminals = []
         if os.name == "nt":
-            self.terminals.append(TerminalTab("PowerShell", "powershell.exe", ["-NoLogo", "-NoProfile", "-NoExit"]))
-            self.terminals.append(TerminalTab("CMD", "cmd.exe", ["/Q"]))
+            self.terminals.extend([
+                TerminalTab("PowerShell", "powershell.exe", ["-NoLogo", "-NoProfile", "-NoExit"]),
+                TerminalTab("CMD", "cmd.exe", ["/Q"]),
+            ])
         else:
-            self.terminals.append(TerminalTab("Shell", os.environ.get("SHELL", "/bin/sh")))
+            import shutil
+            shells = []
+            for name in ("bash", "zsh"):
+                path = shutil.which(name)
+                if path:
+                    shells.append((name, path, ["-i"]))
+            for name, path, args in shells:
+                self.terminals.append(TerminalTab(name, path, args))
         self.terminals.append(TerminalTab("Python", sys.executable, ["-i", "-u"]))
         for terminal in self.terminals:
             tabs.addTab(terminal, "ترمینال")
-
         note = QLabel("AHM CyberGuard X™ © | فقط برای استفاده قانونی و اخلاقی؛ فقط دستگاه‌ها و شبکه‌های دارای مجوز.")
         note.setWordWrap(True)
         note.setStyleSheet("padding:10px; color:#b45309;")
