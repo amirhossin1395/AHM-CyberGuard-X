@@ -14,25 +14,58 @@ from model_downloader import ModelDownloadWorker
 
 MODEL_CATALOG = {
     "qwen15": {
-        "name": "Qwen2.5 1.5B Q4_K_M | حدود ۱٫۱۲ گیگابایت | مناسب‌تر برای رم ۶GB",
+        "name": "Qwen2.5 1.5B Q4_K_M | حدود ۱٫۱۲ گیگابایت | رم ۶GB+",
+        "category": "چت عمومی و برنامه‌نویسی",
         "files": [{
             "name": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
             "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
             "size": 1117320736,
         }],
-        "ram": "۶ گیگابایت: گزینه سبک‌تر؛ سرعت و کیفیت به سیستم بستگی دارد.",
+        "ram": "۶ گیگابایت به بالا؛ گزینه سبک برای چت و یادگیری.",
+    },
+    "blueteam15": {
+        "name": "BlueTeam 1.5B Q4_K_M | حدود ۹۸۶ مگابایت | رم ۶GB+",
+        "category": "امنیت دفاعی سبک",
+        "files": [{
+            "name": "blueteam-q4_k_m.gguf",
+            "url": "https://huggingface.co/joker4747/blueteam-gguf/resolve/main/blueteam-q4_k_m.gguf",
+            "size": 0,
+        }],
+        "ram": "۶ گیگابایت به بالا؛ نمونه آزمایشی انگلیسی برای مفاهیم Blue Team، ایده‌های تشخیص و توضیح MITRE ATT&CK. خروجی آن ممکن است جزئیات نادرست داشته باشد و باید بررسی شود.",
     },
     "qwen3": {
-        "name": "Qwen2.5 3B Q4_K_M | حدود ۲٫۱۱ گیگابایت | رم پیشنهادی ۸GB+",
+        "name": "Qwen2.5 3B Q4_K_M | حدود ۲٫۱ گیگابایت | رم ۸GB+",
+        "category": "چت عمومی و برنامه‌نویسی",
         "files": [{
             "name": "qwen2.5-3b-instruct-q4_k_m.gguf",
             "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
             "size": 2104932768,
         }],
-        "ram": "برای رم ۶ گیگابایت توصیه نمی‌شود؛ ممکن است حافظه کافی برای اجرای مدل و ویندوز باقی نماند.",
+        "ram": "۸ گیگابایت به بالا؛ برای رم ۶ گیگابایت توصیه نمی‌شود.",
+    },
+    "cybersec3": {
+        "name": "CyberSec Assistant 3B Q4_K_M | حدود ۱٫۹۳ گیگابایت | رم ۸GB+",
+        "category": "دستیار تخصصی امنیت سایبری",
+        "files": [{
+            "name": "cybersec-assistant-3b-Q4_K_M.gguf",
+            "url": "https://huggingface.co/AYI-NEDJIMI/CyberSec-Assistant-3B-GGUF/resolve/main/cybersec-assistant-3b-Q4_K_M.gguf",
+            "size": 0,
+        }],
+        "ram": "۸ گیگابایت به بالا؛ مدل تخصصی امنیت سایبری با تمرکز زبانی اعلام‌شده بر انگلیسی و فرانسوی. برای فارسی باید جداگانه ارزیابی شود.",
+    },
+    "cybergpt4": {
+        "name": "CyberGPT 4B Q4_K_M | حدود ۲٫۵ گیگابایت | رم ۸ تا ۱۲GB+",
+        "category": "تحلیل تخصصی امنیت سایبری",
+        "files": [{
+            "name": "CyberGPT.Q4_K_M.gguf",
+            "url": "https://huggingface.co/mradermacher/CyberGPT-GGUF/resolve/main/CyberGPT.Q4_K_M.gguf",
+            "size": 0,
+        }],
+        "ram": "۸ تا ۱۲ گیگابایت به بالا؛ برآورد عملی است و به طول متن ورودی و برنامه‌های باز بستگی دارد. استفاده در این برنامه به تحلیل دفاعی محدود است.",
     },
     "qwen7": {
-        "name": "Qwen2.5 7B Q4_K_M | حدود ۴٫۶۸ گیگابایت | رم پیشنهادی ۱۶GB+",
+        "name": "Qwen2.5 7B Q4_K_M | حدود ۴٫۶۸ گیگابایت | رم ۱۶GB+",
+        "category": "چت عمومی و تحلیل قوی‌تر",
         "files": [
             {
                 "name": "qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
@@ -45,7 +78,7 @@ MODEL_CATALOG = {
                 "size": 689872288,
             },
         ],
-        "ram": "برای رم ۶ گیگابایت مناسب نیست. دو بخش مدل باید کنار هم در یک پوشه بمانند.",
+        "ram": "۱۶ گیگابایت به بالا؛ دو بخش مدل باید کنار هم در یک پوشه بمانند.",
     },
 }
 
@@ -164,8 +197,8 @@ class LocalAITab(QWidget):
     def update_model_info(self):
         item = MODEL_CATALOG[self.model_choice.currentData()]
         self.model_info.setText(
-            item["ram"] + "\\nسیستم‌عامل: Windows 10/11 نسخه ۶۴بیتی | "
-            "پردازنده: x64؛ پشتیبانی AVX2 توصیه می‌شود | "
+            item.get("category", "") + "\\n" + item["ram"] +
+            "\\nسیستم‌عامل: Windows 10/11 نسخه ۶۴بیتی | پردازنده x64؛ AVX2 توصیه می‌شود | "
             "فضای خالی: حجم مدل به‌علاوه حداقل ۲GB برای فایل‌های موقت."
         )
 
