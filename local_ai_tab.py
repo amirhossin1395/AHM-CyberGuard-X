@@ -82,9 +82,18 @@ class LocalAITab(QWidget):
         model_row.addWidget(self.model_path, 1)
         model_row.addWidget(model_button)
 
+        self.mode_choice = QComboBox()
+        self.mode_choice.addItem("چت هوشمند", "chat")
+        self.mode_choice.addItem("تحلیل امنیتی مجاز", "security")
+        self.mode_choice.currentIndexChanged.connect(self.update_mode_ui)
+        self.chat_history = []
+        self.pending_user_message = ""
+        self.current_response = ""
+
+        self.mode_hint = QLabel()
         self.report_input = QPlainTextEdit()
         self.report_input.setPlaceholderText(
-            "گزارش اسکن مجاز، لاگ، خلاصه PCAP یا پیکربندی سیستم آزمایشگاهی را وارد کن..."
+            "پیام خود را بنویس یا گزارش امنیتی مجاز را برای تحلیل وارد کن..."
         )
         self.report_input.setMaximumHeight(150)
         self.answer = QPlainTextEdit()
@@ -123,7 +132,10 @@ class LocalAITab(QWidget):
         layout.addWidget(self.download_progress)
         layout.addWidget(QLabel("مدل نصب‌شده:"))
         layout.addLayout(model_row)
-        layout.addWidget(QLabel("گزارش یا داده امنیتی برای تحلیل:"))
+        layout.addWidget(QLabel("حالت هوش مصنوعی:"))
+        layout.addWidget(self.mode_choice)
+        layout.addWidget(self.mode_hint)
+        layout.addWidget(QLabel("پیام یا داده ورودی:"))
         layout.addWidget(self.report_input)
         layout.addLayout(buttons)
         layout.addWidget(QLabel("گزارش تحلیل و پیشنهادهای اصلاحی:"))
@@ -134,10 +146,28 @@ class LocalAITab(QWidget):
             "دانلود کاملاً اختیاری است. مدل‌های ۷B چندبخشی‌اند و تمام بخش‌ها باید کنار هم بمانند."
         ))
         self.update_model_info()
+        self.update_mode_ui()
+
+    def update_mode_ui(self):
+        if self.mode_choice.currentData() == "chat":
+            self.mode_hint.setText(
+                "حالت چت: گفت‌وگوی محلی با حافظه مکالمه در همین نشست. "
+                "با بستن برنامه، تاریخچه چت پاک می‌شود."
+            )
+            self.analyze_button.setText("ارسال پیام")
+        else:
+            self.mode_hint.setText(
+                "حالت امنیتی: تحلیل گزارش‌ها و داده‌های سیستم‌ها و آزمایشگاه‌های دارای مجوز."
+            )
+            self.analyze_button.setText("تحلیل امنیتی گزارش")
 
     def update_model_info(self):
         item = MODEL_CATALOG[self.model_choice.currentData()]
-        self.model_info.setText(item["ram"])
+        self.model_info.setText(
+            item["ram"] + "\\nسیستم‌عامل: Windows 10/11 نسخه ۶۴بیتی | "
+            "پردازنده: x64؛ پشتیبانی AVX2 توصیه می‌شود | "
+            "فضای خالی: حجم مدل به‌علاوه حداقل ۲GB برای فایل‌های موقت."
+        )
 
     def choose_engine(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -214,11 +244,12 @@ class LocalAITab(QWidget):
     def analyze(self):
         engine = self.engine_path.text().strip()
         model = self.model_path.text().strip()
-        report = self.report_input.toPlainText().strip()
-        if not engine or not model or not report:
+        user_text = self.report_input.toPlainText().strip()
+        mode = self.mode_choice.currentData()
+        if not engine or not model or not user_text:
             QMessageBox.information(
                 self, "اطلاعات ناقص",
-                "موتور، مدل GGUF و متن گزارش امنیتی را مشخص کن."
+                "موتور، مدل GGUF و متن ورودی را مشخص کن."
             )
             return
         if not Path(engine).is_file() or not Path(model).is_file():
@@ -237,6 +268,7 @@ class LocalAITab(QWidget):
         self.stop_button.setEnabled(True)
 
     def append_output(self, chunk):
+        self.current_response += chunk
         cursor = self.answer.textCursor()
         cursor.movePosition(cursor.MoveOperation.End)
         self.answer.setTextCursor(cursor)
