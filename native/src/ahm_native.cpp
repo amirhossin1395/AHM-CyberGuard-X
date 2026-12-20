@@ -2,6 +2,7 @@
 // AHM CyberGuard X™ native engine. Legal and defensive use only.
 #include <cstdint>
 #include <thread>
+#include "ahm_secure_compare.h"
 
 #if defined(_WIN32)
   #define AHM_EXPORT extern "C" __declspec(dllexport)
@@ -44,4 +45,12 @@ AHM_EXPORT std::uint32_t ahm_native_logical_cpu_count() {
 
 AHM_EXPORT std::uint32_t ahm_native_pointer_bits() {
     return static_cast<std::uint32_t>(sizeof(void*) * 8u);
+}
+
+AHM_EXPORT int ahm_native_constant_time_equal(
+    const unsigned char* left,
+    const unsigned char* right,
+    std::size_t length
+) {
+    return ahm_constant_time_equal(left, right, length);
 }
