@@ -1,10 +1,9 @@
 # Copyright © 2026 AmirHosseinHajiMoradkhani
-# AHM CyberGuard X™ — optional, user-initiated model download.
-"""Download a pinned GGUF model, validate its size/header and calculate SHA-256."""
+# AHM CyberGuard X™ — optional, user-initiated model downloads.
+"""Download one- or multi-part GGUF models and validate each part."""
 
 import hashlib
 import os
-import re
 import urllib.request
 from pathlib import Path
 
@@ -16,70 +15,84 @@ class ModelDownloadWorker(QThread):
     status = Signal(str)
     completed = Signal(bool, str, str)
 
-    def __init__(self, url, destination, expected_size, parent=None):
+    def __init__(self, files, destination_dir, parent=None):
         super().__init__(parent)
-        self.url = url
-        self.destination = Path(destination)
-        self.expected_size = int(expected_size)
+        self.files = files
+        self.destination_dir = Path(destination_dir)
         self._cancel_requested = False
 
     def cancel(self):
         self._cancel_requested = True
 
     def run(self):
-        partial = self.destination.with_name(self.destination.name + ".part")
+        partials = []
         try:
-            self.destination.parent.mkdir(parents=True, exist_ok=True)
-            request = urllib.request.Request(
-                self.url,
-                headers={"User-Agent": "AHM-CyberGuard-X/1.0"},
-            )
-            digest = hashlib.sha256()
-            with urllib.request.urlopen(request, timeout=30) as response:
-                total_header = response.headers.get("Content-Length")
-                total = int(total_header) if total_header and total_header.isdigit() else self.expected_size
+            self.destination_dir.mkdir(parents=True, exist_ok=True)
+            total_size = sum(int(item["size"]) for item in self.files)
+            total_done = 0
+            hashes = []
+
+            for index, item in enumerate(self.files):
+                target = self.destination_dir / item["name"]
+                partial = target.with_name(target.name + ".part")
+                partials.append(partial)
+                digest = hashlib.sha256()
                 downloaded = 0
-                with partial.open("wb") as output:
-                    while True:
-                        if self._cancel_requested:
-                            raise InterruptedError("دانلود به درخواست کاربر لغو شد.")
-                        chunk = response.read(1024 * 1024)
-                        if not chunk:
-                            break
-                        output.write(chunk)
-                        digest.update(chunk)
-                        downloaded += len(chunk)
-                        if total > 0:
-                            self.progress.emit(min(99, int(downloaded * 100 / total)))
-
-            if downloaded != self.expected_size:
-                raise ValueError(
-                    f"اندازه فایل معتبر نیست: {downloaded:,} بایت دریافت شد؛ "
-                    f"{self.expected_size:,} بایت انتظار می‌رفت."
+                request = urllib.request.Request(
+                    item["url"],
+                    headers={"User-Agent": "AHM-CyberGuard-X/1.0"},
                 )
-            with partial.open("rb") as model_file:
-                if model_file.read(4) != b"GGUF":
-                    raise ValueError("فایل دریافتی ساختار GGUF معتبر ندارد.")
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    with partial.open("wb") as output:
+                        while True:
+                            if self._cancel_requested:
+                                raise InterruptedError("دانلود به درخواست کاربر لغو شد.")
+                            chunk = response.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            output.write(chunk)
+                            digest.update(chunk)
+                            downloaded += len(chunk)
+                            done = total_done + downloaded
+                            self.progress.emit(min(99, int(done * 100 / total_size)))
 
-            sha256 = digest.hexdigest()
-            os.replace(partial, self.destination)
+                if downloaded != int(item["size"]):
+                    raise ValueError(
+                        f"اندازه {item['name']} معتبر نیست: {downloaded:,} بایت دریافت شد."
+                    )
+                with partial.open("rb") as model_file:
+                    if model_file.read(4) != b"GGUF":
+                        raise ValueError(f"فایل {item['name']} سربرگ GGUF معتبر ندارد.")
+                hashes.append(f"{item['name']}: {digest.hexdigest()}")
+                total_done += downloaded
+
+            if self._cancel_requested:
+                raise InterruptedError("دانلود به درخواست کاربر لغو شد.")
+
+            targets = []
+            for item, partial in zip(self.files, partials):
+                target = self.destination_dir / item["name"]
+                os.replace(partial, target)
+                targets.append(target)
+
             self.progress.emit(100)
             message = (
-                "دانلود کامل شد. اندازه و سربرگ GGUF بررسی شدند.\n"
-                f"SHA-256 محاسبه‌شده: {sha256}\n"
-                "این هش برای ثبت و مقایسه بعدی است؛ به‌دلیل نبود هش مرجع مستقل، "
-                "تطبیق رمزنگاری‌شده با ناشر ادعا نمی‌شود."
+                "دانلود کامل شد؛ اندازه و سربرگ GGUF تمام فایل‌ها بررسی شدند.\n"
+                + "\n".join(hashes)
+                + "\nهش‌ها محاسبه شده‌اند و به‌معنای تأیید ناشر نیستند."
             )
-            self.completed.emit(True, message, str(self.destination))
+            self.completed.emit(True, message, str(targets[0]))
         except InterruptedError as exc:
-            try:
-                partial.unlink(missing_ok=True)
-            except OSError:
-                pass
+            for partial in partials:
+                try:
+                    partial.unlink(missing_ok=True)
+                except OSError:
+                    pass
             self.completed.emit(False, str(exc), "")
         except Exception as exc:
-            try:
-                partial.unlink(missing_ok=True)
-            except OSError:
-                pass
+            for partial in partials:
+                try:
+                    partial.unlink(missing_ok=True)
+                except OSError:
+                    pass
             self.completed.emit(False, f"دانلود ناموفق بود: {exc}", "")
