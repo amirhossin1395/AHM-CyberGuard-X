@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QProcess, Qt
 from PySide6.QtGui import QTextCursor
-from integrations import IntegrationsTab
+from integrations import IntegrationsTab, CommandLibraryTab
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QTabWidget, QPlainTextEdit, QLineEdit,
@@ -184,6 +184,7 @@ class MainWindow(QMainWindow):
         tabs.addTab(self.system_tab, "بررسی سیستم")
         tabs.addTab(FileHashTab(), "تحلیل فایل")
         tabs.addTab(IntegrationsTab(), "ابزارهای امنیتی")
+        tabs.addTab(CommandLibraryTab(), "کتابخانه فرمان‌ها")
 
         self.terminals = []
         if os.name == "nt":
