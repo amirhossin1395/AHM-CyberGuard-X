@@ -129,7 +129,7 @@ The application should continue to start when optional external tools are absent
 
 ### Optional offline AI assistant
 
-Install or build `llama.cpp` separately and place a compatible GGUF model on the computer. Start the app and open **هوش مصنوعی آفلاین** to select both files. The app stores the selected paths in `config/local_ai.json`; this local configuration file is created on first save and is not committed. The example is in `config/local_ai.example.json`.
+Install or build `llama.cpp` separately. Start the app and open **هوش مصنوعی آفلاین**. Select an existing GGUF model or press the optional download button to fetch the suggested Qwen2.5-1.5B-Instruct Q4_K_M model. Select `llama-cli.exe` as the local engine. The app stores selected paths in `config/local_ai.json`; this local configuration file is created on first save and is not committed. The example is in `config/local_ai.example.json`.
 
 ### Optional native C++ engine
 
