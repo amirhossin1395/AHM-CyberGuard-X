@@ -31,6 +31,7 @@ The following capabilities are present in the current source tree:
 
 - PySide6 desktop application with a right-to-left Persian layout.
 - Optional C++17 native engine connected to Python through a small C-compatible ABI and `ctypes`; its first read-only module reports native platform, architecture, pointer width, and logical CPU count.
+- An offline AI assistant integration using a local `llama.cpp` executable and a user-provided GGUF model; no remote API key or cloud inference is used by this module.
 - Real PowerShell, CMD, and Python subprocess terminals on Windows.
 - Local system information, process listing, and network-connection inspection through psutil.
 - SHA-256 hashing of a user-selected file, without executing that file.
@@ -99,6 +100,21 @@ The official documentation is the source of truth for supported options. A tool'
 
 The project is not affiliated with or endorsed by the Nmap Project, Wireshark Foundation, Python Software Foundation, or Microsoft.
 
+## Offline AI assistant
+
+The **AHM Cyber AI™** tab runs inference locally through `llama.cpp` and a GGUF instruction model selected by the user. It does not call a hosted AI API, upload prompts, or download model files. The model and `llama-cli` must already exist on the computer. Download and verify them before going offline; model weights are not bundled in the repository or EXE because they are large and have separate licenses.
+
+1. Obtain a trusted Windows build of `llama.cpp` and locate `llama-cli.exe`.
+2. Obtain a GGUF instruction model whose license permits your intended use.
+3. In the app, select `llama-cli.exe` and the local `.gguf` file.
+4. Ask defensive questions or paste text from local Nmap/TShark reports. The AI only analyzes supplied text; it does not run scans or execute its suggestions.
+
+The local AI module has no network client. Its safety instructions are guidance, not a security boundary; do not treat model output as verified facts. Smaller quantized models use less RAM but may be less capable. The model's language quality, context length, and speed depend on the selected model and hardware.
+
+## Offline operation
+
+Core analysis is designed to work without a cloud account or runtime Internet connection: system inspection, file hashing, local Nmap profiles, analysis of locally stored packet captures, and local AI inference. Nmap, Wireshark/TShark, `llama.cpp`, and a GGUF model are separate local dependencies that must be installed or copied to the device beforehand. Updating tools, downloading models, reading online documentation, or checking for updates requires a connection and is not part of offline runtime.
+
 ## Requirements
 
 - Windows 10 or Windows 11 (the current target platform; compatibility still needs broader testing).
@@ -110,6 +126,10 @@ The project is not affiliated with or endorsed by the Nmap Project, Wireshark Fo
 The application should continue to start when optional external tools are absent; their integration panels should report that the tool was not found.
 
 ## Development setup
+
+### Optional offline AI assistant
+
+Install or build `llama.cpp` separately and place a compatible GGUF model on the computer. Start the app and open **هوش مصنوعی آفلاین** to select both files. The app stores the selected paths in `config/local_ai.json`; this local configuration file is created on first save and is not committed. The example is in `config/local_ai.example.json`.
 
 ### Optional native C++ engine
 
@@ -207,6 +227,7 @@ AHM-CyberGuard-X/
 - [x] Selected-capture TShark analysis.
 - [x] Initial automated safety tests.
 - [x] Add an optional C++17 native engine with a C-compatible exported interface.
+- [x] Add a local llama.cpp / GGUF AI assistant tab with no remote API integration.
 - [x] Connect the native engine to the Python GUI and bundle its DLL in the Windows build workflow.
 - [ ] Verify runtime behavior on clean Windows 10 and Windows 11 installations.
 - [ ] Add robust process lifecycle handling and graceful shutdown.
@@ -258,6 +279,14 @@ Copyright © 2026 AmirHosseinHajiMoradkhani. The software is distributed under t
 **این نرم‌افزار فقط برای استفاده قانونی و اخلاقی طراحی شده است.** استفاده از آن فقط روی دستگاه‌ها، شبکه‌ها و نشانی‌های IP مجاز است که مالک آن‌ها هستید یا اجازه صریح و معتبر برای ارزیابی آن‌ها دارید. عمومی بودن یک IP به معنی داشتن اجازه اسکن آن نیست.
 
 این مخزن هنوز در حال توسعه است. این README میان قابلیت‌های موجود و برنامه‌های آینده تفاوت می‌گذارد تا هیچ قابلیت پیاده‌سازی‌نشده‌ای به‌عنوان محصول آماده معرفی نشود.
+
+### هوش مصنوعی آفلاین
+
+تب **AHM Cyber AI™** از موتور محلی `llama.cpp` و یک مدل زبانی GGUF که کاربر روی دستگاه دارد استفاده می‌کند. این بخش به API ابری وصل نمی‌شود و متن پرسش‌ها را آپلود نمی‌کند. فایل موتور و مدل باید از قبل تهیه و روی دستگاه قرار داده شوند؛ به دلیل حجم زیاد و مجوزهای جداگانه، داخل مخزن یا EXE قرار نمی‌گیرند. هوش مصنوعی برای تحلیل دفاعی گزارش‌ها و توضیح مفاهیم است و فرمان‌ها را اجرا نمی‌کند.
+
+### کارکرد آفلاین
+
+بررسی سیستم، هش فایل، پروفایل‌های محلی Nmap، تحلیل فایل‌های ضبط‌شده محلی با TShark و استنتاج هوش مصنوعی محلی برای کار بدون اینترنت طراحی شده‌اند. ابزارهای Nmap، Wireshark/TShark، موتور `llama.cpp` و مدل GGUF باید از قبل نصب یا به دستگاه منتقل شده باشند. دریافت به‌روزرسانی، مستندات آنلاین و دانلود مدل به اینترنت نیاز دارد.
 
 ### زبان‌ها
 
