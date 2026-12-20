@@ -142,3 +142,125 @@ class IntegrationsTab(QWidget):
             if not self.proc.waitForFinished(1500):
                 self.proc.kill()
         super().closeEvent(event)
+
+
+
+class CommandLibraryTab(QWidget):
+    """Searchable launcher for vetted local diagnostic profiles."""
+    def __init__(self):
+        super().__init__()
+        from PySide6.QtWidgets import QLineEdit, QListWidget, QListWidgetItem
+        from command_catalog import search_profiles
+        self.search_profiles = search_profiles
+        self.QListWidgetItem = QListWidgetItem
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("جست‌وجوی ابزار، دسته یا قابلیت...")
+        self.list = QListWidget()
+        self.details = QPlainTextEdit()
+        self.details.setReadOnly(True)
+        self.run_button = QPushButton("اجرای پروفایل انتخاب‌شده")
+        self.output = QPlainTextEdit()
+        self.output.setReadOnly(True)
+        self.proc = QProcess(self)
+        self.proc.setProcessChannelMode(QProcess.MergedChannels)
+        self.proc.readyReadStandardOutput.connect(self.read_output)
+        self.proc.finished.connect(self.finished)
+        self.capture_path = ""
+
+        choose = QPushButton("انتخاب فایل ضبط برای TShark")
+        refresh_help = QPushButton("نمایش راهنمای واقعی Nmap")
+        top = QHBoxLayout()
+        top.addWidget(choose)
+        top.addWidget(refresh_help)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("کتابخانه جست‌وجوپذیر فرمان‌ها و پروفایل‌های تأییدشده"))
+        layout.addWidget(self.search)
+        layout.addWidget(self.list, 2)
+        layout.addWidget(self.details)
+        layout.addLayout(top)
+        layout.addWidget(self.run_button)
+        layout.addWidget(QLabel("خروجی زنده"))
+        layout.addWidget(self.output, 2)
+
+        self.search.textChanged.connect(self.populate)
+        self.list.currentRowChanged.connect(self.show_details)
+        self.run_button.clicked.connect(self.run_selected)
+        choose.clicked.connect(self.choose_capture)
+        refresh_help.clicked.connect(self.show_nmap_help)
+        self.populate()
+
+    def populate(self):
+        self.list.clear()
+        self.items = self.search_profiles(self.search.text())
+        for item in self.items:
+            self.list.addItem(f"[{item.tool}] {item.category} | {item.name}")
+        if self.items:
+            self.list.setCurrentRow(0)
+        else:
+            self.details.setPlainText("موردی پیدا نشد.")
+
+    def show_details(self, row):
+        if row < 0 or row >= len(self.items):
+            return
+        item = self.items[row]
+        self.details.setPlainText(
+            f"{item.name}\nابزار: {item.tool}\nدسته: {item.category}\n"
+            f"توضیح: {item.description}\nآرگومان‌ها: {' '.join(item.args)}"
+        )
+
+    def choose_capture(self):
+        name, _ = QFileDialog.getOpenFileName(
+            self, "انتخاب فایل ضبط", "", "Capture files (*.pcap *.pcapng)"
+        )
+        if name:
+            self.capture_path = name
+            QMessageBox.information(self, "فایل انتخاب شد", "فایل ضبط برای پروفایل‌های TShark انتخاب شد.")
+
+    def show_nmap_help(self):
+        from command_catalog import nmap_help
+        self.output.setPlainText(nmap_help())
+
+    def run_selected(self):
+        row = self.list.currentRow()
+        if row < 0 or row >= len(self.items):
+            return
+        if self.proc.state() != QProcess.NotRunning:
+            QMessageBox.warning(self, "در حال اجرا", "ابتدا اجرای فعلی را متوقف یا تمام کنید.")
+            return
+        item = self.items[row]
+        if item.tool == "Nmap":
+            exe = find_tool("nmap", (
+                r"C:\Program Files (x86)\Nmap\nmap.exe",
+                r"C:\Program Files\Nmap\nmap.exe",
+            ))
+            if not exe:
+                QMessageBox.warning(self, "Nmap پیدا نشد", "Nmap نصب نیست یا در PATH قرار ندارد.")
+                return
+            program = exe
+            args = list(item.args)
+        else:
+            exe = find_tool("tshark", (
+                r"C:\Program Files\Wireshark\tshark.exe",
+                r"C:\Program Files (x86)\Wireshark\tshark.exe",
+            ))
+            if not exe:
+                QMessageBox.warning(self, "TShark پیدا نشد", "Wireshark همراه TShark نصب نیست.")
+                return
+            if not self.capture_path:
+                QMessageBox.warning(self, "فایل لازم است", "ابتدا فایل PCAP یا PCAPNG خودتان را انتخاب کنید.")
+                return
+            program = exe
+            args = [self.capture_path if arg == "{capture}" else arg for arg in item.args]
+        self.output.clear()
+        self.output.appendPlainText(f"اجرای واقعی: {program} {' '.join(args)}\n")
+        self.proc.start(program, args)
+        self.run_button.setEnabled(False)
+
+    def read_output(self):
+        data = bytes(self.proc.readAllStandardOutput()).decode("utf-8", errors="replace")
+        self.output.moveCursor(QTextCursor.End)
+        self.output.insertPlainText(data)
+
+    def finished(self, *_):
+        self.output.appendPlainText("\n[پایان اجرای فرمان]")
+        self.run_button.setEnabled(True)
