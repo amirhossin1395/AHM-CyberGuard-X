@@ -1,3 +1,5 @@
+# © 2026 AmirHosseinHajiMoradkhani
+# AHM CyberGuard X™ — documented, authorized diagnostics only.
 """Catalog of vetted, local-only diagnostic profiles for Nmap and TShark.
 
 Nmap profiles are intentionally pinned to 127.0.0.1. TShark profiles only
