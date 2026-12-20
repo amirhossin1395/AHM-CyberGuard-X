@@ -12,6 +12,7 @@ from PySide6.QtGui import QTextCursor
 from integrations import IntegrationsTab, CommandLibraryTab
 from native_engine_tab import NativeEngineTab
 from local_ai_tab import LocalAITab
+from windows_audit import WindowsAuditTab
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QTabWidget, QPlainTextEdit, QLineEdit,
@@ -191,6 +192,7 @@ class MainWindow(QMainWindow):
         tabs.addTab(CommandLibraryTab(), "کتابخانه فرمان‌ها")
         tabs.addTab(NativeEngineTab(), "موتور بومی C/C++")
         tabs.addTab(LocalAITab(), "هوش مصنوعی آفلاین")
+        tabs.addTab(WindowsAuditTab(), "ممیزی امنیت ویندوز")
 
         self.terminals = []
         if os.name == "nt":
