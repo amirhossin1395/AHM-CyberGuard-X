@@ -1234,3 +1234,23 @@ python cli.py gui
 کد جفت‌سازی اندروید با ورودی مخفی ترمینال دریافت می‌شود و در متن فرمان قرار نمی‌گیرد. جفت‌سازی همچنان نیازمند فعال‌سازی Wireless debugging و تأیید روی خود گوشی است. برای ممیزی اندروید، serial دقیق خروجی `android-devices` را وارد کن. پروفایل Nmap فقط `127.0.0.1` را هدف می‌گیرد و هدف راه‌دور نمی‌پذیرد. TShark فقط فایل ضبطی را می‌خواند که خود کاربر انتخاب کرده است.
 
 GitHub Actions دو فایل اجرایی ویندوز می‌سازد: نسخه گرافیکی و نسخه CLI. اجرای workflow روی tagهای `v*` ساخت ویندوز و انتشار GitHub Release همراه با فایل‌های EXE و manifest هش SHA-256 را انجام می‌دهد. برای انتشار، یک maintainer باید tag نسخه را push کند.
+
+
+## Kali Linux / Linux build
+
+The repository includes a Linux desktop/CLI path intended for Kali Linux and other Debian-based distributions. The Linux GUI uses Bash and Zsh terminal tabs when installed, plus the Python REPL. The platform-specific audit performs read-only checks for AppArmor, UFW, nftables, Fail2ban, and Secure Boot status. Results depend on installed tools and current-user permissions; unavailable checks are reported rather than silently treated as secure.
+
+Build locally on Kali Linux:
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip build-essential cmake nmap wireshark adb
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt pyinstaller
+python -m unittest discover -s tests -v
+python main.py
+```
+
+For the CLI, run `python cli.py --help`. The `linux-audit` command is read-only. Nmap remains deliberately fixed to `127.0.0.1`; TShark reads only a capture file explicitly selected by the user. Zsh, TShark, and ADB are optional dependencies. GitHub Actions builds Linux binaries on Ubuntu 24.04; validate the artifact on the target Kali release before relying on it.
