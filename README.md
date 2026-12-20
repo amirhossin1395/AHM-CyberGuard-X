@@ -11,7 +11,7 @@
 
 ## Project at a glance
 
-AHM CyberGuard X™ is an evolving Windows desktop cybersecurity workbench. Its goal is to bring together trustworthy local diagnostics, selected security-tool integrations, packet-capture analysis, file inspection, and clear reports in one multilingual application.
+AHM CyberGuard X™ is an evolving cross-platform Windows and Linux desktop cybersecurity workbench. Its goal is to bring together trustworthy local diagnostics, selected security-tool integrations, packet-capture analysis, file inspection, and clear reports in one multilingual application.
 
 This repository is an active development project, not a finished commercial security suite. The README distinguishes implemented functionality from planned work so users can make informed decisions.
 
@@ -32,17 +32,17 @@ The following capabilities are present in the current source tree:
 - PySide6 desktop application with a right-to-left Persian layout.
 - Optional C++17 native engine connected to Python through a small C-compatible ABI and `ctypes`; its first read-only module reports native platform, architecture, pointer width, and logical CPU count.
 - An offline AI assistant integration using a local `llama.cpp` executable and a user-provided GGUF model; no remote API key or cloud inference is used by this module.
-- Real PowerShell, CMD, and Python subprocess terminals on Windows.
+- Real PowerShell/CMD/Python terminals on Windows and Bash/Zsh/Python terminals on Linux.
 - Local system information, process listing, and network-connection inspection through psutil.
 - SHA-256 hashing of a user-selected file, without executing that file.
 - Detection of locally installed Nmap and TShark binaries through PATH and common Windows installation paths.
-- Read-only local Windows security posture audit for Microsoft Defender, Windows Firewall profiles, selected security services, and BitLocker status, with JSON report export.
+- Read-only local Windows and Linux security posture audits for Microsoft Defender, Windows Firewall profiles, selected security services, and BitLocker status, with JSON report export.
 - Read-only Android device inventory over USB ADB and Android wireless debugging, including device/build properties, security-patch level, encryption properties, third-party package list, and JSON report export. Android Platform Tools must be installed separately; wireless pairing requires the user's confirmation on the phone.
 - Passive local network audit of this computer's interfaces, IPv4/IPv6/MAC addresses, link state, traffic counters, and local socket metadata, with JSON and CSV exports. It sends no probes and does not scan remote hosts.
 - Nmap diagnostic profiles currently restricted to 127.0.0.1.
 - TShark analysis of a capture file explicitly selected by the user.
 - Searchable profiles and retrieval of the installed Nmap help output.
-- GitHub Actions workflow for building a Windows executable with PyInstaller.
+- GitHub Actions workflows for Windows executables and Kali-compatible Linux binaries with PyInstaller.
 - Unit tests that check important safety properties of the command catalog.
 
 ### Not yet represented as completed
