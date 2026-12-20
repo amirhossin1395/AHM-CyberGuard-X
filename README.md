@@ -37,6 +37,7 @@ The following capabilities are present in the current source tree:
 - SHA-256 hashing of a user-selected file, without executing that file.
 - Detection of locally installed Nmap and TShark binaries through PATH and common Windows installation paths.
 - Read-only local Windows security posture audit for Microsoft Defender, Windows Firewall profiles, selected security services, and BitLocker status, with JSON report export.
+- Read-only Android device inventory over USB ADB and Android wireless debugging, including device/build properties, security-patch level, encryption properties, third-party package list, and JSON report export. Android Platform Tools must be installed separately; wireless pairing requires the user's confirmation on the phone.
 - Nmap diagnostic profiles currently restricted to 127.0.0.1.
 - TShark analysis of a capture file explicitly selected by the user.
 - Searchable profiles and retrieval of the installed Nmap help output.
@@ -229,6 +230,7 @@ AHM-CyberGuard-X/
 - [x] Initial automated safety tests.
 - [x] Add an optional C++17 native engine with a C-compatible exported interface.
 - [x] Add a local llama.cpp / GGUF AI assistant tab with no remote API integration.
+- [x] Add read-only Android inventory over USB and Android wireless debugging ADB.
 - [x] Connect the native engine to the Python GUI and bundle its DLL in the Windows build workflow.
 - [ ] Verify runtime behavior on clean Windows 10 and Windows 11 installations.
 - [ ] Add robust process lifecycle handling and graceful shutdown.
