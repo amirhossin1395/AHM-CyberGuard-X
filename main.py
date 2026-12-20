@@ -14,6 +14,7 @@ from native_engine_tab import NativeEngineTab
 from local_ai_tab import LocalAITab
 from windows_audit import WindowsAuditTab
 from android_security import AndroidSecurityTab
+from network_audit import NetworkAuditTab
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QTabWidget, QPlainTextEdit, QLineEdit,
@@ -195,6 +196,7 @@ class MainWindow(QMainWindow):
         tabs.addTab(LocalAITab(), "هوش مصنوعی آفلاین")
         tabs.addTab(WindowsAuditTab(), "ممیزی امنیت ویندوز")
         tabs.addTab(AndroidSecurityTab(), "آزمایشگاه امنیت اندروید")
+        tabs.addTab(NetworkAuditTab(), "ممیزی شبکه محلی")
 
         self.terminals = []
         if os.name == "nt":
