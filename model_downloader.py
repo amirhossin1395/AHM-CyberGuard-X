@@ -28,7 +28,7 @@ class ModelDownloadWorker(QThread):
         partials = []
         try:
             self.destination_dir.mkdir(parents=True, exist_ok=True)
-            total_size = sum(int(item["size"]) for item in self.files)
+            total_size = sum(int(item.get("size") or 0) for item in self.files)
             total_done = 0
             hashes = []
 
@@ -43,6 +43,8 @@ class ModelDownloadWorker(QThread):
                     headers={"User-Agent": "AHM-CyberGuard-X/1.0"},
                 )
                 with urllib.request.urlopen(request, timeout=30) as response:
+                    response_length = response.headers.get("Content-Length")
+                    current_total = int(item.get("size") or response_length or 0)
                     with partial.open("wb") as output:
                         while True:
                             if self._cancel_requested:
@@ -54,11 +56,18 @@ class ModelDownloadWorker(QThread):
                             digest.update(chunk)
                             downloaded += len(chunk)
                             done = total_done + downloaded
-                            self.progress.emit(min(99, int(done * 100 / total_size)))
+                            denominator = total_size or current_total
+                            if denominator > 0:
+                                self.progress.emit(min(99, int(done * 100 / denominator)))
 
-                if downloaded != int(item["size"]):
+                expected_size = int(item.get("size") or 0)
+                if expected_size and downloaded != expected_size:
                     raise ValueError(
                         f"اندازه {item['name']} معتبر نیست: {downloaded:,} بایت دریافت شد."
+                    )
+                if current_total and downloaded != current_total:
+                    raise ValueError(
+                        f"دانلود {item['name']} ناقص است: {downloaded:,} از {current_total:,} بایت."
                     )
                 with partial.open("rb") as model_file:
                     if model_file.read(4) != b"GGUF":
