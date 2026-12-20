@@ -135,7 +135,7 @@ class LocalAITab(QWidget):
                 return
 
         self.download_worker = ModelDownloadWorker(
-            self.MODEL_URL, target, self.MODEL_SHA256, self
+            self.MODEL_URL, target, self.MODEL_SIZE, self
         )
         self.download_worker.progress.connect(self.download_progress.setValue)
         self.download_worker.status.connect(self.answer.setPlainText)
@@ -160,7 +160,7 @@ class LocalAITab(QWidget):
         if success:
             self.model_path.setText(path)
             self.persist()
-            QMessageBox.information(self, "دانلود کامل شد", "مدل دریافت و SHA-256 آن بررسی شد.")
+            QMessageBox.information(self, "دانلود کامل شد", "مدل دریافت شد و اندازه و ساختار GGUF بررسی شدند.")
 
     def analyze(self):
         engine = self.engine_path.text().strip()
