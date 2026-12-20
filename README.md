@@ -1,2 +1,37 @@
-# AHM-CyberGuard-X
-A Persian-first professional cybersecurity toolkit for Windows, featuring real PowerShell, CMD and Python terminals, network analysis, security tools and Persian reporting.
+# AHM CyberGuard X
+
+مجموعه ابزار امنیت سایبری فارسی برای Windows 10 و Windows 11.
+
+## وضعیت فعلی
+این مخزن در مرحله نسخه اولیه (MVP) است. فایل اجرایی ویندوز از طریق GitHub Actions ساخته می‌شود؛ پس از پایان موفق فرایند ساخت، فایل EXE در بخش Actions به‌صورت Artifact قابل دریافت خواهد بود.
+
+## قابلیت‌های پیاده‌سازی‌شده
+- رابط دسکتاپ فارسی و راست‌چین با PySide6
+- ترمینال‌های واقعی PowerShell، CMD و Python با QProcess
+- نمایش اطلاعات سیستم، پردازش‌ها و اتصالات شبکه با psutil
+- محاسبه هش SHA-256 فایل‌ها
+- فرایند خودکار ساخت EXE ویندوز با PyInstaller و GitHub Actions
+
+## نصب برای اجرای توسعه‌ای
+1. Python 3.13 را نصب کنید.
+2. در پوشه پروژه اجرا کنید:
+
+```powershell
+python -m pip install -r requirements.txt
+python main.py
+```
+
+## دریافت فایل EXE
+1. وارد زبانه Actions مخزن شوید.
+2. اجرای workflow با نام **Build Windows EXE** را باز کنید.
+3. پس از موفقیت، Artifact با نام **AHM-CyberGuard-X-Windows** را دانلود کنید.
+
+## نقشه راه
+- اتصال امن و واقعی به Nmap برای بررسی میزبان‌های مجاز
+- تحلیل فایل و گزارش‌های JSON/CSV
+- اتصال به Wireshark/TShark در صورت نصب بودن
+- مدیریت آزمایشگاه محلی و اهداف دارای مجوز
+- تست روی Windows 10 و Windows 11 و بهبود بسته‌بندی
+
+## استفاده مسئولانه
+این برنامه برای بررسی دستگاه خودتان و آزمون‌هایی طراحی می‌شود که مجوز روشن برای انجام آن‌ها دارید. ابزارهای نفوذ غیرمجاز، سرقت اطلاعات، تخریب یا دور زدن کنترل‌های امنیتی جزو اهداف پروژه نیستند.
