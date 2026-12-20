@@ -188,7 +188,7 @@ class MainWindow(QMainWindow):
         tabs.addTab(FileHashTab(), "تحلیل فایل")
         tabs.addTab(IntegrationsTab(), "ابزارهای امنیتی")
         tabs.addTab(CommandLibraryTab(), "کتابخانه فرمان‌ها")
-        tabs.addTab(NativeEngineTab(), "موتور بومی C++")
+        tabs.addTab(NativeEngineTab(), "موتور بومی C/C++")
 
         self.terminals = []
         if os.name == "nt":
