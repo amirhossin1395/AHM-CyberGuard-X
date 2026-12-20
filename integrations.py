@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 from PySide6.QtCore import QProcess
+from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QPlainTextEdit, QFileDialog, QMessageBox
@@ -124,7 +125,7 @@ class IntegrationsTab(QWidget):
 
     def read_output(self):
         data = bytes(self.proc.readAllStandardOutput()).decode("utf-8", errors="replace")
-        self.output.moveCursor(self.output.textCursor().End)
+        self.output.moveCursor(QTextCursor.End)
         self.output.insertPlainText(data)
 
     def set_running(self, running):
