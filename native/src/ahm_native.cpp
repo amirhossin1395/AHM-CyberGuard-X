@@ -1,5 +1,6 @@
 // Copyright © 2026 AmirHosseinHajiMoradkhani
 // AHM CyberGuard X™ native engine. Legal and defensive use only.
+#include <cstddef>
 #include <cstdint>
 #include <thread>
 #include "ahm_secure_compare.h"
