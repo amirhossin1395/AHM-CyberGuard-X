@@ -37,6 +37,12 @@ class NativeEngine:
             self.library.ahm_native_architecture.restype = ctypes.c_char_p
             self.library.ahm_native_logical_cpu_count.restype = ctypes.c_uint32
             self.library.ahm_native_pointer_bits.restype = ctypes.c_uint32
+            self.library.ahm_native_constant_time_equal.argtypes = [
+                ctypes.POINTER(ctypes.c_ubyte),
+                ctypes.POINTER(ctypes.c_ubyte),
+                ctypes.c_size_t,
+            ]
+            self.library.ahm_native_constant_time_equal.restype = ctypes.c_int
         except (OSError, AttributeError) as exc:
             self.library = None
             self.error = str(exc)
@@ -44,6 +50,24 @@ class NativeEngine:
     @staticmethod
     def _decode(value):
         return value.decode("utf-8", errors="replace") if value else "نامشخص"
+
+    def constant_time_equal(self, left: bytes, right: bytes):
+        """Compare equal-length byte strings through the native C helper."""
+        if self.library is None:
+            raise RuntimeError(self.error or "Native library is unavailable")
+        if len(left) != len(right):
+            return False
+        if not left:
+            return True
+        left_buffer = ctypes.create_string_buffer(left, len(left))
+        right_buffer = ctypes.create_string_buffer(right, len(right))
+        pointer_type = ctypes.POINTER(ctypes.c_ubyte)
+        result = self.library.ahm_native_constant_time_equal(
+            ctypes.cast(left_buffer, pointer_type),
+            ctypes.cast(right_buffer, pointer_type),
+            len(left),
+        )
+        return bool(result)
 
     def get_info(self):
         if self.library is None:
