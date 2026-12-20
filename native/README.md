@@ -2,11 +2,11 @@
 
 Copyright © 2026 AmirHosseinHajiMoradkhani. Legal and defensive use only.
 
-This directory contains the first native C++ component. It is intentionally small and read-only: it reports compile-time platform information, architecture, pointer width, and the logical processor count reported by the C++ standard library.
+This directory contains the first native C and C++ components. The C++17 module reports compile-time platform information, architecture, pointer width, and logical processor count. A small C helper compares equal-length byte strings without an early exit on the first differing byte; it is exposed to Python through the C++ C ABI wrapper. This helper is a defensive utility, not a substitute for a reviewed cryptographic library.
 
 ## Architecture
 
-- C++17 shared library: `AhmNative.dll` on Windows.
+- C and C++17 sources are compiled into one shared library: `AhmNative.dll` on Windows.
 - Stable C ABI exports: Python calls exported functions using `ctypes`.
 - Python remains the application orchestrator and GUI layer.
 - The native library is optional. The application must continue to run if it has not been built.
