@@ -256,10 +256,21 @@ class LocalAITab(QWidget):
             QMessageBox.warning(self, "فایل پیدا نشد", "مسیر موتور یا مدل معتبر نیست.")
             return
         self.persist()
+        if mode == "chat":
+            conversation = []
+            for old_user, old_assistant in self.chat_history[-6:]:
+                conversation.append(f"User: {old_user}\nAssistant: {old_assistant}")
+            conversation.append(f"User: {user_text}\nAssistant:")
+            prompt_text = "\n\n".join(conversation)
+            self.pending_user_message = user_text
+        else:
+            prompt_text = user_text
+            self.pending_user_message = ""
+        self.current_response = ""
         self.answer.clear()
-        self.answer.setPlainText("در حال تحلیل محلی گزارش امنیتی...\n")
+        self.answer.setPlainText("در حال پردازش محلی...\n")
         try:
-            self.ai.start(engine, model, report)
+            self.ai.start(engine, model, prompt_text, mode=mode)
         except (OSError, RuntimeError, ValueError) as exc:
             QMessageBox.critical(self, "اجرای موتور ناموفق بود", str(exc))
             self.answer.setPlainText(str(exc))
@@ -277,7 +288,11 @@ class LocalAITab(QWidget):
     def on_finished(self, _code, status):
         self.analyze_button.setEnabled(True)
         self.stop_button.setEnabled(False)
-        self.answer.appendPlainText(f"\n\n[پایان تحلیل: {status}]")
+        if self.mode_choice.currentData() == "chat" and self.pending_user_message:
+            self.chat_history.append((self.pending_user_message, self.current_response.strip()))
+            self.chat_history = self.chat_history[-6:]
+            self.pending_user_message = ""
+        self.answer.appendPlainText(f"\n\n[پایان پردازش: {status}]")
 
     def stop(self):
         self.ai.stop()
