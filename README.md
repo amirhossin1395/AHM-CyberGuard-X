@@ -102,18 +102,18 @@ The project is not affiliated with or endorsed by the Nmap Project, Wireshark Fo
 
 ## Offline AI assistant
 
-The **AHM Cyber AI™** tab runs inference locally through `llama.cpp` and a GGUF instruction model selected by the user. It does not call a hosted AI API, upload prompts, or download model files. The model and `llama-cli` must already exist on the computer. Download and verify them before going offline; model weights are not bundled in the repository or EXE because they are large and have separate licenses.
+The **AHM Cyber AI™** module is a task-focused defensive security report analyzer, not a general chat interface. It runs locally through `llama.cpp` and a GGUF instruction model. It does not call a hosted AI API or upload prompts. Model download is optional and starts only when the user presses the download button. The suggested Qwen2.5-1.5B-Instruct Q4_K_M file is approximately 1.12 GB; the app checks the downloaded file size and GGUF header, then calculates its SHA-256 for reference. Since the repository metadata does not provide an independently verified SHA-256 checksum, the app does not claim publisher-authenticated checksum verification. Model weights are not bundled in the repository or EXE.
 
 1. Obtain a trusted Windows build of `llama.cpp` and locate `llama-cli.exe`.
-2. Obtain a GGUF instruction model whose license permits your intended use.
-3. In the app, select `llama-cli.exe` and the local `.gguf` file.
-4. Ask defensive questions or paste text from local Nmap/TShark reports. The AI only analyzes supplied text; it does not run scans or execute its suggestions.
+2. Either select an existing local GGUF model or explicitly start the optional model download in the app.
+3. Select `llama-cli.exe` and the local `.gguf` file.
+4. Supply a report, log excerpt, packet-capture summary, or configuration text from a system you own or are authorized to assess. The AI analyzes only supplied text; it does not run scans or execute its suggestions.
 
-The local AI module has no network client. Its safety instructions are guidance, not a security boundary; do not treat model output as verified facts. Smaller quantized models use less RAM but may be less capable. The model's language quality, context length, and speed depend on the selected model and hardware.
+The inference module itself has no network client. The separate optional downloader contacts the configured Hugging Face model URL only after an explicit user action. Its safety instructions are guidance, not a security boundary; do not treat model output as verified facts. Smaller quantized models use less RAM but may be less capable. The model's language quality, context length, and speed depend on the selected model and hardware.
 
 ## Offline operation
 
-Core analysis is designed to work without a cloud account or runtime Internet connection: system inspection, file hashing, local Nmap profiles, analysis of locally stored packet captures, and local AI inference. Nmap, Wireshark/TShark, `llama.cpp`, and a GGUF model are separate local dependencies that must be installed or copied to the device beforehand. Updating tools, downloading models, reading online documentation, or checking for updates requires a connection and is not part of offline runtime.
+Core analysis is designed to work without a cloud account or runtime Internet connection: system inspection, file hashing, local Nmap profiles, analysis of locally stored packet captures, and local AI inference. Nmap, Wireshark/TShark, `llama.cpp`, and a GGUF model are separate local dependencies that must be installed or copied to the device beforehand. Updating tools, optionally downloading a model, reading online documentation, or checking for updates requires a connection and is not part of offline runtime.
 
 ## Requirements
 
