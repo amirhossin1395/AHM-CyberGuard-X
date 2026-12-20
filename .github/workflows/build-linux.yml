@@ -25,12 +25,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
+      - name: Build native C++ library
+        run: |
+          cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build native/build --config Release
+          test -f native/build/bin/libAhmNative.so
       - name: Run test suite
         run: python -m unittest discover -s tests -v
       - name: Build Linux GUI and CLI
         run: |
-          pyinstaller --noconfirm --clean --onefile --name AHM-CyberGuard-X main.py
-          pyinstaller --noconfirm --clean --onefile --name ahm-cyberguard cli.py
+          pyinstaller --noconfirm --clean --onefile --name AHM-CyberGuard-X --add-binary 'native/build/bin/libAhmNative.so:.' main.py
+          pyinstaller --noconfirm --clean --onefile --name ahm-cyberguard --add-binary 'native/build/bin/libAhmNative.so:.' cli.py
       - name: Package release bundle
         run: |
           mkdir -p dist/AHM-CyberGuard-X-Kali
