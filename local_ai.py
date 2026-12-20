@@ -62,7 +62,7 @@ class LocalAI(QObject):
     def running(self):
         return self.process.state() != QProcess.NotRunning
 
-    def start(self, executable, model_path, question, max_tokens=384):
+    def start(self, executable, model_path, question, max_tokens=384, mode="security"):
         if self.running:
             raise RuntimeError("یک درخواست هوش مصنوعی در حال اجراست.")
         executable = str(Path(executable).expanduser())
@@ -72,24 +72,46 @@ class LocalAI(QObject):
         if not Path(model_path).is_file() or Path(model_path).suffix.lower() != ".gguf":
             raise FileNotFoundError("یک فایل مدل محلی با پسوند GGUF انتخاب کنید.")
 
-        prompt = (
-            "You are AHM CyberGuard X Security Analyzer, an offline defensive security analysis engine, not a general chat assistant. "
-            "Answer in Persian unless the user asks for another language. "
-            "Help with lawful system administration, defensive security, local "
-            "lab learning, log and packet-capture interpretation, secure coding, "
-            "and remediation. Do not provide instructions for unauthorized access, "
-            "exploitation, credential theft, malware, stealth, evasion, persistence, "
-            "or disruption. If a request is unsafe, briefly refuse and redirect to "
-            "defensive analysis. Never claim you ran a scan or inspected a file; "
-            "you only analyze text supplied in this chat. Do not execute commands.\n\n"
-            f"Supplied security data:\n{question}\n\n"
-            "Give a clear, practical, defensive answer. State uncertainty when needed."
-        )
+        if mode == "chat":
+            system_prompt = (
+                "You are AHM CyberGuard X, a helpful offline assistant. "
+                "Answer in Persian unless the user requests another language. "
+                "Help with general questions, learning, and programming. "
+                "For cybersecurity topics, provide defensive and authorized guidance only. "
+                "Do not provide instructions for unauthorized access, exploitation, "
+                "credential theft, malware, stealth, evasion, persistence, or disruption. "
+                "Be clear about uncertainty and never claim to have performed actions "
+                "outside this conversation."
+            )
+            prompt = (
+                f"{system_prompt}\\n\\n"
+                f"{question}\\n\\nAssistant:"
+            )
+            temperature = "0.7"
+        else:
+            system_prompt = (
+                "You are AHM CyberGuard X Security Analyzer, an offline defensive "
+                "security analysis engine. Answer in Persian unless the user asks "
+                "for another language. Analyze only supplied scan reports, logs, "
+                "packet-capture summaries, and configuration text for systems the "
+                "user owns or is authorized to assess. Return concise findings, "
+                "severity rationale, evidence from supplied input, and defensive "
+                "remediation. Do not provide instructions for unauthorized access, "
+                "exploitation, credential theft, malware, stealth, evasion, "
+                "persistence, or disruption. Never claim you ran a scan or inspected "
+                "a file; you only analyze supplied text. Do not execute commands."
+            )
+            prompt = (
+                f"{system_prompt}\\n\\n"
+                f"Supplied security data:\\n{question}\\n\\n"
+                "Give a clear, practical, defensive answer. State uncertainty when needed."
+            )
+            temperature = "0.3"
         args = [
             "-m", model_path,
             "-p", prompt,
             "-n", str(max(64, min(int(max_tokens), 768))),
-            "--temp", "0.3",
+            "--temp", temperature,
             "--no-display-prompt",
             "--simple-io",
         ]
